@@ -1,0 +1,12 @@
+Make the test resistant to installed modules, which could load array from e.g. pth files
+--- Python-3.13.18/Lib/test/test_array.py.orig	2026-10-25 19:31:23.000000000 +0100
++++ Python-3.13.18/Lib/test/test_array.py	2026-11-29 10:15:32.923350809 +0100
+@@ -65,7 +65,7 @@ class MiscTest(unittest.TestCase):
+             else:
+                 raise AssertionError('AttributeError was not raised')
+         """
+-        script_helper.assert_python_ok('-c', code)
++        script_helper.assert_python_ok('-S', '-c', code)
+ 
+     @support.cpython_only
+     def test_disallow_instantiation(self):

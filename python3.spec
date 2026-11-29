@@ -66,7 +66,7 @@ Patch4:		%{name}-BLDLIBRARY.patch
 Patch5:		%{name}-config.patch
 
 Patch9:		%{name}-tests_with_pythonpath.patch
-
+Patch10:	%{name}-test-array.patch
 Patch11:	%{name}-installcompile.patch
 
 Patch14:	python3-profile-tests.patch
@@ -475,19 +475,19 @@ Moduły testowe dla Pythona.
 %prep
 %setup -q -n Python-%{version}
 
-%patch -P 2 -p1
-%patch -P 3 -p1
-%patch -P 4 -p1
-%patch -P 5 -p1
+%patch -P2 -p1
+%patch -P3 -p1
+%patch -P4 -p1
+%patch -P5 -p1
 
-%patch -P 9 -p1
+%patch -P9 -p1
+%patch -P10 -p1
+%patch -P11 -p1
 
-%patch -P 11 -p1
-
-%patch -P 14 -p1
-%patch -P 15 -p1
-%patch -P 16 -p1
-%patch -P 17 -p1
+%patch -P14 -p1
+%patch -P15 -p1
+%patch -P16 -p1
+%patch -P17 -p1
 
 %{__rm} -r Modules/expat
 
