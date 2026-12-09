@@ -528,11 +528,12 @@ export SETUPTOOLS_USE_DISTUTILS=stdlib
 cat > missing-stdlib.json <<'EOF'
 {
 	"idlelib": "Install the idle3 package to use idlelib",
-	"pydoc": "Install the pydoc3 package to use pydoc",
-	"pydoc_data": "Install the pydoc3 package to use pydoc",
+	"pydoc_data": "Install the pydoc3 package to use pydoc_data",
 %if %{with tkinter}
 	"_tkinter": "Install the python3-tkinter package to use tkinter",
 	"tkinter": "Install the python3-tkinter package to use tkinter",
+	"turtle": "Install the python3-tkinter package to use turtle",
+	"turtledemo": "Install the python3-tkinter package to use turtledemo",
 %endif
 	"timeit": "Install the python3-devel-tools package to use timeit"
 }
@@ -671,15 +672,11 @@ install -p Tools/patchcheck/reindent.py $RPM_BUILD_ROOT%{_bindir}/pyreindent%{py
 %{__rm} $RPM_BUILD_ROOT%{py_libdir}/ctypes/macholib/fetch_macholib*
 %{__rm} $RPM_BUILD_ROOT%{py_libdir}/idlelib/*.bat
 %{__rm} $RPM_BUILD_ROOT%{py_libdir}/idlelib/*.pyw
-%{__rm} $RPM_BUILD_ROOT%{py_libdir}/idlelib/help.html
 %{__rm} $RPM_BUILD_ROOT%{py_libdir}/site-packages/README.txt
 
 # that seems to be only an empty extension template,
 # which seems to be built only {with tests}
 %{__rm} $RPM_BUILD_ROOT%{py_dyndir}/xxlimited*.*.so
-
-# already in %%doc
-%{__rm} $RPM_BUILD_ROOT%{py_libdir}/LICENSE.txt
 
 %{__mv} $RPM_BUILD_ROOT%{py_incdir}/pyconfig.h $RPM_BUILD_ROOT%{py_libdir}/config-%{py_platform}/pyconfig.h
 %{__sed} -e's#@PREFIX@#%{_prefix}#g;s#@PY_VER@#%{py_ver}#g;s#@PY_ABI@#%{py_platform}#g' %{SOURCE1} > $RPM_BUILD_ROOT%{py_incdir}/pyconfig.h
@@ -738,6 +735,8 @@ rm -rf $RPM_BUILD_ROOT
 %attr(755,root,root) %{py_dyndir}/_struct.cpython-*.so
 
 %{py_libdir}/EXTERNALLY-MANAGED
+# read by license()
+%{py_libdir}/LICENSE.txt
 # modules required by python library
 %{py_libdir}/__future__.py
 %{py_libdir}/_collections_abc.py
@@ -767,6 +766,8 @@ rm -rf $RPM_BUILD_ROOT
 %{py_libdir}/_missing_stdlib_info.py
 %{py_libdir}/weakref.py
 %{py_libdir}/os.py
+# imported by sysconfig
+%{py_libdir}/threading.py
 # needed by the dynamic sys.lib patch
 %{py_libdir}/types.py
 %{py_libdir}/__pycache__/__future__.cpython-*.py[co]
@@ -797,6 +798,7 @@ rm -rf $RPM_BUILD_ROOT
 %{py_libdir}/__pycache__/_missing_stdlib_info.cpython-*.py[co]
 %{py_libdir}/__pycache__/weakref.cpython-*.py[co]
 %{py_libdir}/__pycache__/os.cpython-*.py[co]
+%{py_libdir}/__pycache__/threading.cpython-*.py[co]
 %{py_libdir}/__pycache__/types.cpython-*.py[co]
 
 # main modules needed by core python
@@ -903,6 +905,7 @@ rm -rf $RPM_BUILD_ROOT
 %{py_libdir}/pty.py
 %{py_libdir}/py_compile.py
 %{py_libdir}/pyclbr.py
+%{py_libdir}/pydoc.py
 %{py_libdir}/queue.py
 %{py_libdir}/quopri.py
 %{py_libdir}/random.py
@@ -929,11 +932,9 @@ rm -rf $RPM_BUILD_ROOT
 %{py_libdir}/tempfile.py
 %{py_libdir}/textwrap.py
 %{py_libdir}/this.py
-%{py_libdir}/threading.py
 %{py_libdir}/trace.py
 %{py_libdir}/tracemalloc.py
 %{py_libdir}/tty.py
-%{py_libdir}/turtle.py
 %{py_libdir}/typing.py
 %{py_libdir}/uuid.py
 %{py_libdir}/warnings.py
@@ -1024,6 +1025,7 @@ rm -rf $RPM_BUILD_ROOT
 %{py_libdir}/__pycache__/pty.cpython-*.py[co]
 %{py_libdir}/__pycache__/py_compile.cpython-*.py[co]
 %{py_libdir}/__pycache__/pyclbr.cpython-*.py[co]
+%{py_libdir}/__pycache__/pydoc.cpython-*.py[co]
 %{py_libdir}/__pycache__/queue.cpython-*.py[co]
 %{py_libdir}/__pycache__/quopri.cpython-*.py[co]
 %{py_libdir}/__pycache__/random.cpython-*.py[co]
@@ -1050,11 +1052,9 @@ rm -rf $RPM_BUILD_ROOT
 %{py_libdir}/__pycache__/tempfile.cpython-*.py[co]
 %{py_libdir}/__pycache__/textwrap.cpython-*.py[co]
 %{py_libdir}/__pycache__/this.cpython-*.py[co]
-%{py_libdir}/__pycache__/threading.cpython-*.py[co]
 %{py_libdir}/__pycache__/trace.cpython-*.py[co]
 %{py_libdir}/__pycache__/tracemalloc.cpython-*.py[co]
 %{py_libdir}/__pycache__/tty.cpython-*.py[co]
-%{py_libdir}/__pycache__/turtle.cpython-*.py[co]
 %{py_libdir}/__pycache__/typing.cpython-*.py[co]
 %{py_libdir}/__pycache__/uuid.cpython-*.py[co]
 %{py_libdir}/__pycache__/warnings.cpython-*.py[co]
@@ -1207,7 +1207,6 @@ rm -rf $RPM_BUILD_ROOT
 %{py_libdir}/re
 %{py_libdir}/string
 %{py_libdir}/tomllib
-%{py_libdir}/turtledemo
 
 %dir %{py_libdir}/unittest
 %{py_libdir}/unittest/__pycache__
@@ -1268,8 +1267,6 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(644,root,root,755)
 %attr(755,root,root) %{_bindir}/pydoc3
 %attr(755,root,root) %{_bindir}/pydoc%{py_ver}
-%{py_libdir}/pydoc.py
-%{py_libdir}/__pycache__/pydoc.cpython-*.py[co]
 %dir %{py_libdir}/pydoc_data
 %{py_libdir}/pydoc_data/__pycache__
 %{py_libdir}/pydoc_data/*.py
@@ -1288,6 +1285,8 @@ rm -rf $RPM_BUILD_ROOT
 %doc %{py_libdir}/idlelib/ChangeLog
 %{py_libdir}/idlelib/Icons/*
 %{py_libdir}/idlelib/*.def
+# shown by Help > IDLE Doc
+%{py_libdir}/idlelib/help.html
 
 %files devel
 %defattr(644,root,root,755)
@@ -1356,4 +1355,7 @@ rm -rf $RPM_BUILD_ROOT
 %{py_libdir}/tkinter/__pycache__
 %{py_libdir}/tkinter/*.py
 %attr(755,root,root) %{py_dyndir}/_tkinter.cpython-*.so
+%{py_libdir}/turtle.py
+%{py_libdir}/__pycache__/turtle.cpython-*.py[co]
+%{py_libdir}/turtledemo
 %endif
