@@ -16,6 +16,6 @@
 +.PHONY: installcompile
 +installcompile: libainstall libinstall
  	@ # Build PYC files for the 3 optimization levels (0, 1, 2)
- 	-PYTHONPATH=$(DESTDIR)$(LIBDEST) $(RUNSHARED) \
+ 	-PYTHONPATH=$(DESTDIR)$(LIBDEST) $(RUNSHARED_FOR_BUILD) \
  		$(PYTHON_FOR_BUILD) -Wi $(DESTDIR)$(LIBDEST)/compileall.py \
 

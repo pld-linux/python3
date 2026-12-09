@@ -48,13 +48,13 @@ Summary(ru.UTF-8):	Язык программирования очень высо
 Summary(tr.UTF-8):	X arayüzlü, yüksek düzeyli, kabuk yorumlayıcı dili
 Summary(uk.UTF-8):	Мова програмування дуже високого рівня з X-інтерфейсом
 Name:		python3
-Version:	%{py_ver}.2
+Version:	%{py_ver}.3
 Release:	1
 Epoch:		1
 License:	PSF
 Group:		Development/Languages/Python
 Source0:	https://www.python.org/ftp/python/%{version}/Python-%{version}.tar.xz
-# Source0-md5:	fa9fdb83b421033bd86f43662d311f69
+# Source0-md5:	c1d07a3c80e6ed11628b959d020b368d
 Source1:	pyconfig.h.in
 # https://peps.python.org/pep-0668/
 Source2:	externally-managed
@@ -73,6 +73,7 @@ Patch15:	%{name}-tests.patch
 Patch17:	%{name}-test-subprocess-userns.patch
 Patch19:	%{name}-configure-posix-sh.patch
 Patch20:	%{name}-test-unwind-x32.patch
+Patch21:	%{name}-CVE-2026-19552.patch
 URL:		https://www.python.org/
 BuildRequires:	autoconf >= 2.72
 BuildRequires:	autoconf-archive
@@ -461,6 +462,9 @@ Przykładowe programy w Pythonie.
 Summary:	Test modules for Python
 Summary(pl.UTF-8):	Moduły testowe dla Pythona
 Group:		Development/Languages/Python
+Requires:	%{name}-devel-tools%{?_isa} = %{epoch}:%{version}-%{release}
+Requires:	%{name}-modules%{?_isa} = %{epoch}:%{version}-%{release}
+Requires:	pydoc3%{?_isa} = %{epoch}:%{version}-%{release}
 
 %description test
 Test modules for Python.
@@ -485,6 +489,7 @@ Moduły testowe dla Pythona.
 %patch -P17 -p1
 %patch -P19 -p1
 %patch -P20 -p1
+%patch -P21 -p1
 
 %{__rm} -r Modules/expat
 
@@ -628,7 +633,7 @@ soname=$(ls -1d $RPM_BUILD_ROOT%{_libdir}/libpython%{py_abi}.so.*.* | sed -e "s#
 cp -a Tools/gdb/libpython.py "$RPM_BUILD_ROOT%{_datadir}/gdb/auto-load${soname}-gdb.py"
 
 #
-# create several useful aliases, such as timeit.py, profile.py, pdb.py, smtpd.py
+# create several useful aliases, such as timeit.py, profile.py, pdb.py
 #
 
 # for python devel tools
@@ -644,7 +649,7 @@ sed 's/=/ /' \
 	> $RPM_BUILD_ROOT/etc/shrc.d/python%{py_ver}-devel.csh
 
 # for python modules
-for script in smtpd webbrowser; do
+for script in webbrowser; do
 	echo "#alias ${script}%{py_ver}.py='python%{py_ver} -m ${script}'"
 done > $RPM_BUILD_ROOT/etc/shrc.d/python%{py_ver}-modules.sh
 
@@ -714,7 +719,7 @@ rm -rf $RPM_BUILD_ROOT
 %files libs
 %defattr(644,root,root,755)
 %doc LICENSE
-%attr(755,root,root) %{_libdir}/libpython%{py_abi}.so.*.*
+%{_libdir}/libpython%{py_abi}.so.*.*
 %{_datadir}/gdb/auto-load%{_libdir}/libpython%{py_abi}.so.*.*-gdb.py
 
 %dir %{py_incdir}
@@ -1278,7 +1283,8 @@ rm -rf $RPM_BUILD_ROOT
 %dir %{py_libdir}/idlelib/Icons
 %{py_libdir}/idlelib/__pycache__
 %{py_libdir}/idlelib/*.py
-%doc %{py_libdir}/idlelib/*.txt
+# README, News3 and CREDITS are shown by Help > About IDLE
+%{py_libdir}/idlelib/*.txt
 %doc %{py_libdir}/idlelib/ChangeLog
 %{py_libdir}/idlelib/Icons/*
 %{py_libdir}/idlelib/*.def
@@ -1333,6 +1339,8 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(644,root,root,755)
 %dir %{py_libdir}/idlelib
 %{py_libdir}/idlelib/idle_test
+# keep upstream modes: test_zipfile executes archivetestdata/exe_with_z*
+%defattr(-,root,root,755)
 %{py_libdir}/test
 
 %if %{with info}

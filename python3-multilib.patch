@@ -80,3 +80,36 @@ diff -urNp -x '*.orig' Python-3.9.2.org/Lib/sysconfig/__init__.py Python-3.9.2/L
                  self.assertEqual(user_path, expected)
  
      def test_main(self):
+--- Python-3.15.3.org/Tools/build/generate-build-details.py	2026-12-08 13:07:03.000000000 +0100
++++ Python-3.15.3/Tools/build/generate-build-details.py	2026-12-09 20:24:49.707037634 +0100
+@@ -180,9 +180,8 @@
+             sysconfig.get_config_var('STATIC_LIBPYTHON')
+             and not sysconfig.get_config_var('PYTHONFRAMEWORK')
+         )
+-        # The static library is only installed into LIBDIR when it is also
+-        # LDLIBRARY; otherwise it is only installed into LIBPL.
+-        static_library_dir = LIBPL if has_dynamic_library else LIBDIR
++        # libainstall installs the static library into LIBDIR
++        static_library_dir = LIBDIR
+         # In framework builds, LDLIBRARY is the path of the framework library
+         # relative to PYTHONFRAMEWORKPREFIX (e.g.
+         # Python.framework/Versions/3.X/Python), not a file in LIBDIR.
+--- Python-3.15.3.org/Lib/test/test_build_details.py	2026-12-08 13:07:03.000000000 +0100
++++ Python-3.15.3/Lib/test/test_build_details.py	2026-12-09 20:32:33.306101027 +0100
+@@ -426,14 +426,14 @@
+         self.assertIn('stable_abi_suffix', data['abi'])
+ 
+     def test_shared_and_static(self):
+-        # The static library is only installed into LIBPL, not LIBDIR.
++        # libainstall installs the static library into LIBDIR
+         libpython = self.generate_libpython(
+             LDLIBRARY='libpython3.X.so', STATIC_LIBPYTHON=1,
+             PYTHONFRAMEWORK='')
+         self.assertEqual(libpython['dynamic'],
+                          os.path.join(self.LIBDIR, 'libpython3.X.so'))
+         self.assertEqual(libpython['static'],
+-                         os.path.join(self.LIBPL, 'libpython3.X.a'))
++                         os.path.join(self.LIBDIR, 'libpython3.X.a'))
+ 
+     def test_shared_without_static(self):
+         libpython = self.generate_libpython(
